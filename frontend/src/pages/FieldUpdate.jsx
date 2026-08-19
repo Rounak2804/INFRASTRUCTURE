@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Camera, MapPin, UploadCloud, Wifi, WifiOff, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Camera, MapPin, UploadCloud, Wifi, WifiOff, RefreshCw } from 'lucide-react';
 import { fetchProjects, submitFieldUpdate } from '../utils/api';
-import { saveToOfflineQueue, getOfflineQueue, clearOfflineQueue, removeOfflineItem } from '../utils/offlineQueue';
+import { saveToOfflineQueue, getOfflineQueue, getFieldUpdateHistory, saveFieldUpdateHistory, removeOfflineItem } from '../utils/offlineQueue';
 
 export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateSubmitted }) {
   const [projects, setProjects] = useState([]);
@@ -13,8 +13,9 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
   const [lat, setLat] = useState(23.3445);
   const [lng, setLng] = useState(85.3099);
   const [photoUrl, setPhotoUrl] = useState('https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=600');
-  
+
   const [offlineQueue, setOfflineQueue] = useState([]);
+  const [submittedUpdates, setSubmittedUpdates] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
 
@@ -23,6 +24,17 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
       setProjects(data.projects || []);
     });
     refreshQueue();
+    refreshHistory();
+    const refreshStoredData = () => {
+      refreshQueue();
+      refreshHistory();
+    };
+    window.addEventListener('infrasight-storage-updated', refreshStoredData);
+    window.addEventListener('storage', refreshStoredData);
+    return () => {
+      window.removeEventListener('infrasight-storage-updated', refreshStoredData);
+      window.removeEventListener('storage', refreshStoredData);
+    };
   }, []);
 
   useEffect(() => {
@@ -35,6 +47,10 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
 
   function refreshQueue() {
     setOfflineQueue(getOfflineQueue());
+  }
+
+  function refreshHistory() {
+    setSubmittedUpdates(getFieldUpdateHistory());
   }
 
   function captureGPSLocation() {
@@ -77,7 +93,9 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
 
     if (isOfflineMode) {
       saveToOfflineQueue(payload);
+      saveFieldUpdateHistory(payload, null, 'OFFLINE');
       refreshQueue();
+      refreshHistory();
       setSubmitting(false);
       setStatusMsg({
         type: 'offline',
@@ -87,17 +105,21 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
     } else {
       try {
         const res = await submitFieldUpdate(payload);
+        saveFieldUpdateHistory(payload, res, 'LIVE');
+        refreshHistory();
         setSubmitting(false);
         setStatusMsg({
           type: 'success',
           text: `✔ Update Synced to Central Command Server! (New Progress: ${res.new_project_progress}%, AI Verified: ${res.ai_verified_progress}%)`
         });
         if (onUpdateSubmitted) onUpdateSubmitted();
-      } catch (err) {
-        setSubmitting(false);
-        setStatusMsg({ type: 'error', text: 'Failed to connect to server. Saved to offline queue instead.' });
+      } catch {
         saveToOfflineQueue(payload);
+        saveFieldUpdateHistory(payload, null, 'PENDING_SYNC');
         refreshQueue();
+        refreshHistory();
+        setSubmitting(false);
+        setStatusMsg({ type: 'error', text: 'Server unavailable. Update saved to the pending sync queue.' });
       }
     }
   }
@@ -111,7 +133,8 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
     let count = 0;
     for (const item of queue) {
       try {
-        await submitFieldUpdate(item.data);
+        const result = await submitFieldUpdate({ ...item.data, synced_from_offline: true });
+        saveFieldUpdateHistory(item.data, result, 'SYNCED');
         removeOfflineItem(item.id);
         count++;
       } catch (e) {
@@ -120,6 +143,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
     }
 
     refreshQueue();
+    refreshHistory();
     setSubmitting(false);
     setStatusMsg({
       type: 'success',
@@ -130,7 +154,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '800px', margin: '0 auto' }}>
-      
+
       {/* Network Status Header Bar */}
       <div className="card-panel" style={{
         backgroundColor: isOfflineMode ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)',
@@ -138,19 +162,19 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            {isOfflineMode ? <WifiOff size={22} color="#f87171" /> : <Wifi size={22} color="#34d399" />}
+            {isOfflineMode ? <WifiOff size={22} color="#dc3f4f" /> : <Wifi size={22} color="#0f9f6e" />}
             <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: isOfflineMode ? '#f87171' : '#34d399' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: isOfflineMode ? '#dc3f4f' : '#0f9f6e' }}>
                 {isOfflineMode ? 'OFFLINE WORKFLOW ACTIVE (No Connectivity)' : 'ONLINE SERVER CONNECTED'}
               </h3>
-              <p style={{ fontSize: '0.75rem', color: '#9ca3af', margin: 0 }}>
+              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
                 {isOfflineMode ? 'Submissions store locally in browser cache and auto-sync when network restores.' : 'Direct instant submission to central server and live GIS map.'}
               </p>
             </div>
           </div>
 
-          <button 
-            className="btn-secondary" 
+          <button
+            className="btn-secondary"
             style={{ fontSize: '0.75rem', padding: '0.35rem 0.65rem' }}
             onClick={() => setIsOfflineMode(!isOfflineMode)}
           >
@@ -161,13 +185,13 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
 
       {/* Field Form Card */}
       <form onSubmit={handleSubmit} className="card-panel" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f3f4f6', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Camera color="#3b82f6" size={20} /> Site Inspector Progress Submission
+        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#172033', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Camera color="#4f46e5" size={20} /> Site Inspector Progress Submission
         </h2>
 
         {/* Project Dropdown */}
         <div>
-          <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>Target Infrastructure Project:</label>
+          <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>Target Infrastructure Project:</label>
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
@@ -182,7 +206,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
 
         {/* Inspector Name */}
         <div>
-          <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>Site Inspector Engineer Name:</label>
+          <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>Site Inspector Engineer Name:</label>
           <input
             type="text"
             value={inspectorName}
@@ -194,7 +218,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
         {/* Progress Inputs */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
           <div>
-            <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>Previous Milestone Progress (%):</label>
+            <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>Previous Milestone Progress (%):</label>
             <input
               type="number"
               value={previousProgress}
@@ -203,20 +227,20 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
             />
           </div>
           <div>
-            <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>New Reported Physical Progress (%):</label>
+            <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>New Reported Physical Progress (%):</label>
             <input
               type="number"
               value={reportedProgress}
               onChange={(e) => setReportedProgress(e.target.value)}
               className="input-dark"
-              style={{ color: '#34d399', fontWeight: 700 }}
+              style={{ color: '#0f9f6e', fontWeight: 700 }}
             />
           </div>
         </div>
 
         {/* Remarks */}
         <div>
-          <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>Field Remarks & Technical Observations:</label>
+          <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>Field Remarks & Technical Observations:</label>
           <textarea
             rows={3}
             value={remarks}
@@ -226,23 +250,23 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
         </div>
 
         {/* GPS Geotagging */}
-        <div style={{ backgroundColor: '#111827', padding: '0.85rem', borderRadius: '8px', border: '1px solid #374151' }}>
+        <div style={{ backgroundColor: '#f7f8fa', padding: '0.85rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f3f4f6', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <MapPin size={16} color="#ef4444" /> GPS Geotag Coordinate Verification
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#172033', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <MapPin size={16} color="#dc3f4f" /> GPS Geotag Coordinate Verification
             </span>
             <button type="button" className="btn-secondary" style={{ fontSize: '0.7rem', padding: '0.25rem 0.5rem' }} onClick={captureGPSLocation}>
               Capture Geotag
             </button>
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-            Latitude: <strong style={{ color: '#f3f4f6' }}>{lat} N</strong> • Longitude: <strong style={{ color: '#f3f4f6' }}>{lng} E</strong>
+          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+            Latitude: <strong style={{ color: '#172033' }}>{lat} N</strong> • Longitude: <strong style={{ color: '#172033' }}>{lng} E</strong>
           </div>
         </div>
 
         {/* Photo URL */}
         <div>
-          <label style={{ fontSize: '0.8rem', color: '#9ca3af', display: 'block', marginBottom: '0.3rem' }}>Construction Site Photo URL:</label>
+          <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.3rem' }}>Construction Site Photo URL:</label>
           <input
             type="text"
             value={photoUrl}
@@ -259,7 +283,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
             fontSize: '0.8rem',
             fontWeight: 600,
             backgroundColor: statusMsg.type === 'success' ? 'rgba(16,185,129,0.15)' : (statusMsg.type === 'offline' ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)'),
-            color: statusMsg.type === 'success' ? '#34d399' : (statusMsg.type === 'offline' ? '#fbbf24' : '#f87171')
+            color: statusMsg.type === 'success' ? '#0f9f6e' : (statusMsg.type === 'offline' ? '#c47b08' : '#dc3f4f')
           }}>
             {statusMsg.text}
           </div>
@@ -274,32 +298,59 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
       <div className="card-panel">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#f3f4f6' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#172033' }}>
               Local Offline Pending Queue ({offlineQueue.length} items)
             </h3>
-            <p style={{ fontSize: '0.75rem', color: '#9ca3af', margin: 0 }}>
+            <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
               Updates cached offline waiting for network sync
             </p>
           </div>
 
           {offlineQueue.length > 0 && (
-            <button className="btn-primary" style={{ backgroundColor: '#10b981', fontSize: '0.75rem', padding: '0.35rem 0.75rem' }} onClick={syncOfflineQueueNow} disabled={submitting}>
+            <button className="btn-primary" style={{ backgroundColor: '#0f9f6e', fontSize: '0.75rem', padding: '0.35rem 0.75rem' }} onClick={syncOfflineQueueNow} disabled={submitting}>
               <RefreshCw size={14} className={submitting ? "animate-spin" : ""} /> Sync Queue to Server Now
             </button>
           )}
         </div>
 
         {offlineQueue.length === 0 ? (
-          <p style={{ fontSize: '0.8rem', color: '#9ca3af', margin: 0 }}>All local updates are fully synchronized with central server.</p>
+          <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>All local updates are fully synchronized with central server.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {offlineQueue.map(item => (
-              <div key={item.id} style={{ backgroundColor: '#111827', padding: '0.65rem', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+              <div key={item.id} style={{ backgroundColor: '#f7f8fa', padding: '0.65rem', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
                 <div>
-                  <span style={{ color: '#3b82f6', fontWeight: 700 }}>{item.data.project_id}</span> • Progress: <strong style={{ color: '#34d399' }}>{item.data.reported_progress}%</strong>
-                  <div style={{ color: '#9ca3af', fontSize: '0.7rem' }}>Saved: {item.savedAt}</div>
+                  <span style={{ color: '#4f46e5', fontWeight: 700 }}>{item.data.project_id}</span> • Progress: <strong style={{ color: '#0f9f6e' }}>{item.data.reported_progress}%</strong>
+                  <div style={{ color: '#64748b', fontSize: '0.7rem' }}>Saved: {item.savedAt}</div>
                 </div>
                 <span className="badge-yellow">Pending Sync</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="card-panel field-history-panel">
+        <div className="field-history-heading">
+          <div>
+            <h3>Saved field updates ({submittedUpdates.length})</h3>
+            <p>Local activity history for this device, including live and synced submissions.</p>
+          </div>
+        </div>
+        {submittedUpdates.length === 0 ? (
+          <p className="field-empty-state">Submitted updates will appear here after you save them.</p>
+        ) : (
+          <div className="field-history-list">
+            {submittedUpdates.slice(0, 5).map(item => (
+              <div className="field-history-item" key={item.id}>
+                <div>
+                  <strong>{item.data.project_id}</strong>
+                  <span> · {item.data.reported_progress}% progress</span>
+                  <p>{item.data.remarks || 'No remarks added'}</p>
+                </div>
+                <span className={`badge-${item.source === 'PENDING_SYNC' || item.source === 'OFFLINE' ? 'yellow' : 'green'}`}>
+                  {item.source === 'PENDING_SYNC' || item.source === 'OFFLINE' ? 'Pending sync' : item.source === 'SYNCED' ? 'Synced' : 'Saved live'}
+                </span>
               </div>
             ))}
           </div>

@@ -36,22 +36,22 @@ export default function ProjectList({ onNavigateToProject }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      
+
       {/* Top Header & Search Control */}
       <div className="card-panel">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#f3f4f6' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#172033' }}>
               Master Infrastructure Project Registry
             </h2>
-            <p style={{ fontSize: '0.8rem', color: '#9ca3af', margin: 0 }}>
+            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
               Monitoring 127 active development projects across Government of Jharkhand departments
             </p>
           </div>
 
           {/* Search Box */}
           <div style={{ position: 'relative', minWidth: '280px' }}>
-            <Search size={16} color="#9ca3af" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+            <Search size={16} color="#64748b" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               placeholder="Search project name or ID (e.g. PRJ-JH-2026-001)..."
@@ -64,15 +64,15 @@ export default function ProjectList({ onNavigateToProject }) {
         </div>
 
         {/* Status Tabs & Filters Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid #374151', paddingTop: '0.75rem' }}>
-          
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem' }}>
+
           {/* Tabs */}
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             {[
-              { id: 'ALL', label: 'All Projects' },
-              { id: 'ON_TRACK', label: '🟢 On Track' },
-              { id: 'AT_RISK', label: '🟡 At Risk' },
-              { id: 'DELAYED', label: '🔴 Delayed' }
+              { id: 'ALL', label: 'All projects' },
+              { id: 'ON_TRACK', label: 'On track' },
+              { id: 'AT_RISK', label: 'At risk' },
+              { id: 'DELAYED', label: 'Delayed' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -84,8 +84,8 @@ export default function ProjectList({ onNavigateToProject }) {
                   fontWeight: 600,
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: statusTab === tab.id ? '#3b82f6' : '#111827',
-                  color: statusTab === tab.id ? '#ffffff' : '#9ca3af'
+                  backgroundColor: statusTab === tab.id ? '#4f46e5' : '#f7f8fa',
+                  color: statusTab === tab.id ? '#ffffff' : '#64748b'
                 }}
               >
                 {tab.label}
@@ -120,7 +120,7 @@ export default function ProjectList({ onNavigateToProject }) {
       <div className="card-panel" style={{ padding: 0, overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
           <thead>
-            <tr style={{ backgroundColor: '#111827', borderBottom: '1px solid #374151', color: '#9ca3af', fontSize: '0.75rem', textTransform: 'uppercase' }}>
+            <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase' }}>
               <th style={{ padding: '0.85rem 1rem' }}>Project Code & Name</th>
               <th style={{ padding: '0.85rem 1rem' }}>District & Department</th>
               <th style={{ padding: '0.85rem 1rem' }}>Physical Progress</th>
@@ -132,50 +132,50 @@ export default function ProjectList({ onNavigateToProject }) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af' }}>
+                <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                   Loading matching project records...
                 </td>
               </tr>
             ) : projects.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#9ca3af' }}>
+                <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                   No infrastructure projects match the selected criteria.
                 </td>
               </tr>
             ) : (
               projects.map((p) => (
-                <tr 
+                <tr
                   key={p.id}
-                  style={{ borderBottom: '1px solid #1f293d', transition: 'background-color 0.15s' }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e293b'}
+                  style={{ borderBottom: '1px solid #ffffff', transition: 'background-color 0.15s' }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#eef2ff'}
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   {/* Code & Name */}
                   <td style={{ padding: '0.85rem 1rem' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#3b82f6' }}>{p.id}</div>
-                    <div style={{ fontWeight: 700, color: '#f3f4f6' }}>{p.name}</div>
-                    <div style={{ fontSize: '0.72rem', color: '#9ca3af' }}>{p.category}</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#4f46e5' }}>{p.id}</div>
+                    <div style={{ fontWeight: 700, color: '#172033' }}>{p.name}</div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{p.category}</div>
                   </td>
 
                   {/* District & Dept */}
                   <td style={{ padding: '0.85rem 1rem' }}>
-                    <div style={{ fontWeight: 600, color: '#f3f4f6' }}>📍 {p.district}</div>
-                    <div style={{ fontSize: '0.72rem', color: '#9ca3af' }}>{p.department}</div>
+                    <div style={{ fontWeight: 600, color: '#172033' }}>📍 {p.district}</div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{p.department}</div>
                   </td>
 
                   {/* Progress Bar & Values */}
                   <td style={{ padding: '0.85rem 1rem', minWidth: '160px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '0.2rem' }}>
-                      <span style={{ fontWeight: 700, color: p.current_progress >= p.expected_progress ? '#34d399' : '#f87171' }}>
+                      <span style={{ fontWeight: 700, color: p.current_progress >= p.expected_progress ? '#0f9f6e' : '#dc3f4f' }}>
                         {p.current_progress}% Actual
                       </span>
-                      <span style={{ color: '#9ca3af' }}>{p.expected_progress}% Exp</span>
+                      <span style={{ color: '#64748b' }}>{p.expected_progress}% Exp</span>
                     </div>
-                    <div style={{ height: '6px', backgroundColor: '#111827', borderRadius: '4px', overflow: 'hidden' }}>
+                    <div style={{ height: '6px', backgroundColor: '#f7f8fa', borderRadius: '4px', overflow: 'hidden' }}>
                       <div style={{
                         height: '100%',
                         width: `${p.current_progress}%`,
-                        backgroundColor: p.status === 'ON_TRACK' ? '#10b981' : (p.status === 'AT_RISK' ? '#f59e0b' : '#ef4444'),
+                        backgroundColor: p.status === 'ON_TRACK' ? '#0f9f6e' : (p.status === 'AT_RISK' ? '#c47b08' : '#dc3f4f'),
                         borderRadius: '4px'
                       }} />
                     </div>
@@ -183,8 +183,8 @@ export default function ProjectList({ onNavigateToProject }) {
 
                   {/* Budget */}
                   <td style={{ padding: '0.85rem 1rem' }}>
-                    <div style={{ fontWeight: 700, color: '#f3f4f6' }}>₹{p.allocated_budget} Cr</div>
-                    <div style={{ fontSize: '0.72rem', color: '#60a5fa' }}>Spent: ₹{p.spent_budget} Cr</div>
+                    <div style={{ fontWeight: 700, color: '#172033' }}>₹{p.allocated_budget} Cr</div>
+                    <div style={{ fontSize: '0.72rem', color: '#4f46e5' }}>Spent: ₹{p.spent_budget} Cr</div>
                   </td>
 
                   {/* Status & Risk */}
@@ -192,19 +192,19 @@ export default function ProjectList({ onNavigateToProject }) {
                     <span className={p.status === 'ON_TRACK' ? 'badge-green' : (p.status === 'AT_RISK' ? 'badge-yellow' : 'badge-red')} style={{ marginRight: '0.4rem' }}>
                       {p.status.replace('_', ' ')}
                     </span>
-                    <span style={{ fontSize: '0.7rem', color: p.risk_score >= 70 ? '#f87171' : '#9ca3af', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.7rem', color: p.risk_score >= 70 ? '#dc3f4f' : '#64748b', fontWeight: 700 }}>
                       Risk {p.risk_score}/100
                     </span>
                   </td>
 
                   {/* Action Button */}
                   <td style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>
-                    <button 
-                      className="btn-primary" 
+                    <button
+                      className="btn-primary"
                       style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
                       onClick={() => onNavigateToProject(p)}
                     >
-                      Intelligence <ExternalLink size={12} />
+                      Open project <ExternalLink size={12} />
                     </button>
                   </td>
                 </tr>

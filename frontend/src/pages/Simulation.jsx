@@ -53,17 +53,17 @@ export default function Simulation({ initialProject }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#8b5cf6', fontWeight: 800, fontSize: '0.8rem' }}>
               <Sliders size={18} /> WHAT-IF DECISION INTELLIGENCE SIMULATOR
             </div>
-            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0.2rem 0', color: '#f3f4f6' }}>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0.2rem 0', color: '#172033' }}>
               Interactive Intervention & Forecast Sandbox
             </h2>
-            <p style={{ fontSize: '0.8rem', color: '#9ca3af', margin: 0 }}>
+            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
               Simulate the impact of labor mobilization, budget augmentation, and weather disruptions on completion deadlines.
             </p>
           </div>
 
           {/* Project Selector */}
           <div style={{ minWidth: '280px' }}>
-            <label style={{ fontSize: '0.75rem', color: '#9ca3af', display: 'block', marginBottom: '0.25rem' }}>Select Target Project:</label>
+            <label style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>Select Target Project:</label>
             <select
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
@@ -83,17 +83,17 @@ export default function Simulation({ initialProject }) {
         
         {/* Left Column: Interactive Sliders Controls */}
         <div className="card-panel" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f3f4f6', margin: 0 }}>
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#172033', margin: 0 }}>
             Scenario Variable Controls
           </h3>
 
           {/* 1. Workforce Slider */}
-          <div style={{ backgroundColor: '#111827', padding: '1rem', borderRadius: '8px', border: '1px solid #374151' }}>
+          <div style={{ backgroundColor: '#f7f8fa', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f3f4f6' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#172033' }}>
                 👷 Labor Mobilization Adjustment
               </label>
-              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: workforceAdj >= 0 ? '#34d399' : '#f87171' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: workforceAdj >= 0 ? '#0f9f6e' : '#dc3f4f' }}>
                 {workforceAdj >= 0 ? `+${workforceAdj}` : workforceAdj} Workers
               </span>
             </div>
@@ -104,9 +104,9 @@ export default function Simulation({ initialProject }) {
               step="5"
               value={workforceAdj}
               onChange={(e) => setWorkforceAdj(e.target.value)}
-              style={{ width: '100%', accentColor: '#3b82f6', cursor: 'pointer' }}
+              style={{ width: '100%', accentColor: '#4f46e5', cursor: 'pointer' }}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#9ca3af', marginTop: '0.3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#64748b', marginTop: '0.3rem' }}>
               <span>-25 (Labor Strike/Shortage)</span>
               <span>Baseline: {activeProj.workforce || 45}</span>
               <span>+60 (Max Deployment)</span>
@@ -114,12 +114,12 @@ export default function Simulation({ initialProject }) {
           </div>
 
           {/* 2. Budget Slider */}
-          <div style={{ backgroundColor: '#111827', padding: '1rem', borderRadius: '8px', border: '1px solid #374151' }}>
+          <div style={{ backgroundColor: '#f7f8fa', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f3f4f6' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#172033' }}>
                 💰 Budget Injection / Cut
               </label>
-              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: budgetAdj >= 0 ? '#60a5fa' : '#f87171' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: budgetAdj >= 0 ? '#4f46e5' : '#dc3f4f' }}>
                 {budgetAdj >= 0 ? `+₹${budgetAdj} Cr` : `-₹${Math.abs(budgetAdj)} Cr`}
               </span>
             </div>
@@ -132,7 +132,7 @@ export default function Simulation({ initialProject }) {
               onChange={(e) => setBudgetAdj(e.target.value)}
               style={{ width: '100%', accentColor: '#06b6d4', cursor: 'pointer' }}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#9ca3af', marginTop: '0.3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#64748b', marginTop: '0.3rem' }}>
               <span>-₹15 Cr (Cut)</span>
               <span>Base: ₹{activeProj.allocated_budget || 85} Cr</span>
               <span>+₹35 Cr (Injection)</span>
@@ -140,12 +140,12 @@ export default function Simulation({ initialProject }) {
           </div>
 
           {/* 3. Weather Slider */}
-          <div style={{ backgroundColor: '#111827', padding: '1rem', borderRadius: '8px', border: '1px solid #374151' }}>
+          <div style={{ backgroundColor: '#f7f8fa', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f3f4f6' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#172033' }}>
                 🌧 Heavy Monsoon / Rain Disruption
               </label>
-              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: rainDays > 0 ? '#f59e0b' : '#34d399' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: rainDays > 0 ? '#c47b08' : '#0f9f6e' }}>
                 {rainDays} Days Disruption
               </span>
             </div>
@@ -156,9 +156,9 @@ export default function Simulation({ initialProject }) {
               step="5"
               value={rainDays}
               onChange={(e) => setRainDays(e.target.value)}
-              style={{ width: '100%', accentColor: '#f59e0b', cursor: 'pointer' }}
+              style={{ width: '100%', accentColor: '#c47b08', cursor: 'pointer' }}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#9ca3af', marginTop: '0.3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#64748b', marginTop: '0.3rem' }}>
               <span>0 Days (Normal)</span>
               <span>30 Days Monsoon</span>
               <span>45 Days Severe Flood</span>
@@ -174,31 +174,31 @@ export default function Simulation({ initialProject }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
           {/* Key Simulation Outcome Banner Cards */}
-          <div className="card-panel" style={{ backgroundColor: '#1e293b', border: '1px solid #3b82f6' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#60a5fa', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
+          <div className="card-panel" style={{ backgroundColor: '#eef2ff', border: '1px solid #4f46e5' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
               Simulated Forecast Outcome
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               
               {/* Baseline vs Simulated Date */}
-              <div style={{ backgroundColor: '#111827', padding: '1rem', borderRadius: '8px' }}>
-                <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>Baseline Delay</div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f87171' }}>
+              <div style={{ backgroundColor: '#f7f8fa', padding: '1rem', borderRadius: '8px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Baseline Delay</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#dc3f4f' }}>
                   {res.baseline_delay_days || 50} Days
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#9ca3af', marginTop: '0.2rem' }}>
+                <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.2rem' }}>
                   Completion: {res.baseline_completion_date || '2027-02-19'}
                 </div>
               </div>
 
               {/* Simulated Improved Date */}
-              <div style={{ backgroundColor: '#111827', padding: '1rem', borderRadius: '8px', border: '1px solid #10b981' }}>
-                <div style={{ fontSize: '0.75rem', color: '#34d399', fontWeight: 700 }}>Simulated Scenario</div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#34d399' }}>
+              <div style={{ backgroundColor: '#f7f8fa', padding: '1rem', borderRadius: '8px', border: '1px solid #0f9f6e' }}>
+                <div style={{ fontSize: '0.75rem', color: '#0f9f6e', fontWeight: 700 }}>Simulated Scenario</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f9f6e' }}>
                   {res.simulated_delay_days || 14} Days
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#34d399', marginTop: '0.2rem' }}>
+                <div style={{ fontSize: '0.72rem', color: '#0f9f6e', marginTop: '0.2rem' }}>
                   Completion: {res.simulated_completion_date || '2026-11-15'}
                 </div>
               </div>
@@ -216,7 +216,7 @@ export default function Simulation({ initialProject }) {
               alignItems: 'center',
               justifyContent: 'space-between'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0f9f6e' }}>
                 <TrendingDown size={20} />
                 <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>
                   INTERVENTION GAIN: {res.delay_reduction_days || 36} DAYS RECOVERED!
@@ -230,23 +230,23 @@ export default function Simulation({ initialProject }) {
 
           {/* Trajectory Comparison Line Chart */}
           <div className="card-panel">
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#f3f4f6', marginBottom: '0.25rem' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', marginBottom: '0.25rem' }}>
               Progress Trajectory Comparison (Baseline vs Simulated)
             </h3>
-            <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem' }}>
               6-Month projected completion curve comparison
             </p>
 
             <div style={{ height: '220px', width: '100%' }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={simResult?.trajectory || []}>
-                  <XAxis dataKey="month" stroke="#9ca3af" fontSize={11} />
-                  <YAxis stroke="#9ca3af" fontSize={11} domain={[0, 100]} />
-                  <Tooltip contentStyle={{ backgroundColor: '#1f293d', borderColor: '#374151', color: '#f3f4f6', borderRadius: '8px' }} />
+                  <XAxis dataKey="month" stroke="#64748b" fontSize={11} />
+                  <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} />
+                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#172033', borderRadius: '8px' }} />
                   <Legend />
-                  <Line type="monotone" dataKey="target_progress" name="Planned Target %" stroke="#9ca3af" strokeDasharray="5 5" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="baseline_progress" name="Baseline Progress %" stroke="#ef4444" strokeWidth={2.5} />
-                  <Line type="monotone" dataKey="simulated_progress" name="Simulated Scenario %" stroke="#10b981" strokeWidth={3} />
+                  <Line type="monotone" dataKey="target_progress" name="Planned Target %" stroke="#64748b" strokeDasharray="5 5" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="baseline_progress" name="Baseline Progress %" stroke="#dc3f4f" strokeWidth={2.5} />
+                  <Line type="monotone" dataKey="simulated_progress" name="Simulated Scenario %" stroke="#0f9f6e" strokeWidth={3} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

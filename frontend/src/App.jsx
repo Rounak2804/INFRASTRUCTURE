@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import './App.css';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
@@ -13,12 +14,21 @@ import FieldUpdate from './pages/FieldUpdate';
 import AlertsPage from './pages/AlertsPage';
 import Contractors from './pages/Contractors';
 import AIAssistant from './pages/AIAssistant';
+import AuthPage from './pages/AuthPage';
+import { AuthProvider } from './contexts/AuthContext';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('dashboard');
+  const [authPage, setAuthPage] = useState(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem('infrasight_theme') || 'light');
   const [selectedProject, setSelectedProject] = useState(null);
   const [role, setRole] = useState('ADMIN');
   const [isOfflineMode, setIsOfflineMode] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('infrasight_theme', theme);
+  }, [theme]);
 
   function handleNavigateToProject(proj) {
     setSelectedProject(proj);
@@ -30,95 +40,41 @@ export default function App() {
     setCurrentPage('simulation');
   }
 
+  if (authPage) {
+    return <AuthProvider><AuthPage mode={authPage} onModeChange={setAuthPage} onComplete={() => setAuthPage(null)} /></AuthProvider>;
+  }
+
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0b0f19', color: '#f3f4f6', display: 'flex', flexDirection: 'column' }}>
-      
-      {/* Top Government Executive Header Navbar */}
-      <Navbar 
-        role={role} 
-        setRole={setRole} 
-        isOfflineMode={isOfflineMode} 
-        setIsOfflineMode={setIsOfflineMode} 
-      />
-
-      <div style={{ display: 'flex', flex: 1 }}>
-        {/* Left Sidebar Navigation */}
-        <Sidebar 
-          currentPage={currentPage} 
-          setCurrentPage={setCurrentPage} 
+    <AuthProvider>
+      <div className="app-shell">
+        <Navbar
           role={role}
+          setRole={setRole}
+          isOfflineMode={isOfflineMode}
+          setIsOfflineMode={setIsOfflineMode}
+          theme={theme}
+          onToggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')}
+          onOpenAuth={setAuthPage}
         />
-
-        {/* Main Content View Container */}
-        <main style={{ flex: 1, padding: '1.5rem', overflowY: 'auto', maxHeight: 'calc(100vh - 65px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            {currentPage === 'dashboard' && (
-              <Dashboard 
-                onNavigateToProject={handleNavigateToProject}
-                onNavigateToPage={setCurrentPage}
-              />
-            )}
-
-            {currentPage === 'map' && (
-              <GISMapPage 
-                onNavigateToProject={handleNavigateToProject}
-              />
-            )}
-
-            {currentPage === 'projects' && (
-              <ProjectList 
-                onNavigateToProject={handleNavigateToProject}
-              />
-            )}
-
-            {currentPage === 'project_detail' && (
-              <ProjectDetail 
-                project={selectedProject}
-                onBack={() => setCurrentPage('projects')}
-                onOpenSimulation={handleOpenSimulation}
-              />
-            )}
-
-            {currentPage === 'simulation' && (
-              <Simulation 
-                initialProject={selectedProject}
-              />
-            )}
-
-            {currentPage === 'analytics' && (
-              <Analytics />
-            )}
-
-            {currentPage === 'field-update' && (
-              <FieldUpdate 
-                isOfflineMode={isOfflineMode}
-                setIsOfflineMode={setIsOfflineMode}
-                onUpdateSubmitted={() => {}}
-              />
-            )}
-
-            {currentPage === 'alerts' && (
-              <AlertsPage 
-                onNavigateToProject={handleNavigateToProject}
-              />
-            )}
-
-            {currentPage === 'contractors' && (
-              <Contractors />
-            )}
-
-            {currentPage === 'ai-assistant' && (
-              <AIAssistant 
-                onNavigateToProject={handleNavigateToProject}
-              />
-            )}
-          </div>
-
-          {/* Footer Component with Copyrights, About, Address & Phone Numbers */}
-          <Footer />
-        </main>
+        <div className="app-layout">
+          <Sidebar currentPage={currentPage} setCurrentPage={setCurrentPage} role={role} />
+          <main className="app-main">
+            <div className="app-content">
+              {currentPage === 'dashboard' && <Dashboard onNavigateToProject={handleNavigateToProject} onNavigateToPage={setCurrentPage} />}
+              {currentPage === 'map' && <GISMapPage onNavigateToProject={handleNavigateToProject} />}
+              {currentPage === 'projects' && <ProjectList onNavigateToProject={handleNavigateToProject} />}
+              {currentPage === 'project_detail' && <ProjectDetail project={selectedProject} onBack={() => setCurrentPage('projects')} onOpenSimulation={handleOpenSimulation} />}
+              {currentPage === 'simulation' && <Simulation initialProject={selectedProject} />}
+              {currentPage === 'analytics' && <Analytics />}
+              {currentPage === 'field-update' && <FieldUpdate isOfflineMode={isOfflineMode} setIsOfflineMode={setIsOfflineMode} onUpdateSubmitted={() => { }} />}
+              {currentPage === 'alerts' && <AlertsPage onNavigateToProject={handleNavigateToProject} />}
+              {currentPage === 'contractors' && <Contractors />}
+              {currentPage === 'ai-assistant' && <AIAssistant onNavigateToProject={handleNavigateToProject} />}
+            </div>
+            <Footer />
+          </main>
+        </div>
       </div>
-
-    </div>
+    </AuthProvider>
   );
 }

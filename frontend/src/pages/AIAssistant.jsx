@@ -52,12 +52,12 @@ export default function AIAssistant({ onNavigateToProject }) {
       {/* Top Banner */}
       <div className="card-panel" style={{ padding: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <Bot color="#3b82f6" size={26} />
+          <Bot color="#4f46e5" size={26} />
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f3f4f6', margin: 0 }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#172033', margin: 0 }}>
               Natural Language Infrastructure AI Query Assistant
             </h2>
-            <p style={{ fontSize: '0.78rem', color: '#9ca3af', margin: 0 }}>
+            <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
               Query 127 Jharkhand infrastructure projects directly using plain English or Hindi prompts
             </p>
           </div>
@@ -70,9 +70,9 @@ export default function AIAssistant({ onNavigateToProject }) {
               key={idx}
               onClick={() => handleSend(sq)}
               style={{
-                backgroundColor: '#111827',
-                border: '1px solid #374151',
-                color: '#60a5fa',
+                backgroundColor: '#f7f8fa',
+                border: '1px solid #e2e8f0',
+                color: '#4f46e5',
                 padding: '0.35rem 0.65rem',
                 borderRadius: '16px',
                 fontSize: '0.72rem',
@@ -101,17 +101,17 @@ export default function AIAssistant({ onNavigateToProject }) {
             }}
           >
             {m.sender === 'ai' && (
-              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#1e3a8a', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#3730a3', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Bot size={18} color="#ffffff" />
               </div>
             )}
 
             <div style={{
-              backgroundColor: m.sender === 'user' ? '#1d4ed8' : '#111827',
-              border: '1px solid #374151',
+              backgroundColor: m.sender === 'user' ? '#4f46e5' : '#f7f8fa',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0.85rem 1rem',
-              color: '#f3f4f6',
+              color: '#172033',
               fontSize: '0.875rem'
             }}>
               <div>{m.text}</div>
@@ -121,7 +121,7 @@ export default function AIAssistant({ onNavigateToProject }) {
                 <div style={{ marginTop: '0.85rem', overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem', textAlign: 'left' }}>
                     <thead>
-                      <tr style={{ backgroundColor: '#1f293d', color: '#9ca3af' }}>
+                      <tr style={{ backgroundColor: '#ffffff', color: '#64748b' }}>
                         <th style={{ padding: '0.4rem 0.6rem' }}>Project Code & Name</th>
                         <th style={{ padding: '0.4rem 0.6rem' }}>District</th>
                         <th style={{ padding: '0.4rem 0.6rem' }}>Progress</th>
@@ -131,12 +131,12 @@ export default function AIAssistant({ onNavigateToProject }) {
                     </thead>
                     <tbody>
                       {m.data.results.map((r, rIdx) => (
-                        <tr key={rIdx} style={{ borderBottom: '1px solid #374151' }}>
+                        <tr key={rIdx} style={{ borderBottom: '1px solid #e2e8f0' }}>
                           <td style={{ padding: '0.4rem 0.6rem', fontWeight: 700 }}>
-                            <span style={{ color: '#60a5fa' }}>{r.id || r.company_name}</span> - {r.name || ''}
+                            <span style={{ color: '#4f46e5' }}>{r.id || r.company_name}</span> - {r.name || ''}
                           </td>
                           <td style={{ padding: '0.4rem 0.6rem' }}>{r.district || 'Jharkhand'}</td>
-                          <td style={{ padding: '0.4rem 0.6rem', color: '#f87171', fontWeight: 700 }}>
+                          <td style={{ padding: '0.4rem 0.6rem', color: '#dc3f4f', fontWeight: 700 }}>
                             {r.current_progress ? `${r.current_progress}%` : (r.rating ? `${r.rating}/100` : '-')}
                           </td>
                           <td style={{ padding: '0.4rem 0.6rem' }}>
@@ -162,7 +162,7 @@ export default function AIAssistant({ onNavigateToProject }) {
             </div>
 
             {m.sender === 'user' && (
-              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#374151', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <User size={18} color="#ffffff" />
               </div>
             )}
@@ -170,8 +170,8 @@ export default function AIAssistant({ onNavigateToProject }) {
         ))}
 
         {loading && (
-          <div style={{ color: '#9ca3af', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Bot size={18} className="animate-spin" color="#3b82f6" /> AI is querying the infrastructure database...
+          <div style={{ color: '#64748b', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Bot size={18} className="animate-spin" color="#4f46e5" /> AI is querying the infrastructure database...
           </div>
         )}
       </div>

@@ -39,11 +39,11 @@ export default function GISMapPage({ onNavigateToProject }) {
       {/* Top GIS Control & Filter Bar */}
       <div className="card-panel" style={{ padding: '0.75rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <Filter size={18} color="#3b82f6" />
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#f3f4f6' }}>
+          <Filter size={18} color="#4f46e5" />
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: '#172033' }}>
             GIS Spatial Intelligence Control
           </h3>
-          <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
             ({projects.length} markers rendered)
           </span>
         </div>
@@ -53,7 +53,7 @@ export default function GISMapPage({ onNavigateToProject }) {
           
           {/* Status Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>Status:</span>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -69,7 +69,7 @@ export default function GISMapPage({ onNavigateToProject }) {
 
           {/* District Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>District:</span>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>District:</span>
             <select
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
@@ -82,7 +82,7 @@ export default function GISMapPage({ onNavigateToProject }) {
 
           {/* Category Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>Category:</span>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Category:</span>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -100,7 +100,7 @@ export default function GISMapPage({ onNavigateToProject }) {
       </div>
 
       {/* Fullscreen Map Canvas */}
-      <div style={{ flex: 1, minHeight: 0, border: '1px solid #374151', borderRadius: '12px', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minHeight: 0, border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
         <MapComponent 
           projects={projects}
           onSelectProject={(proj) => onNavigateToProject(proj)}

@@ -22,14 +22,14 @@ export default function Analytics() {
 
   if (loading) {
     return (
-      <div style={{ padding: '3rem', textAlign: 'center', color: '#9ca3af' }}>
-        <Activity size={32} className="animate-spin" color="#3b82f6" style={{ marginBottom: '1rem' }} />
+      <div style={{ padding: '3rem', textAlign: 'center', color: '#64748b' }}>
+        <Activity size={32} className="animate-spin" color="#4f46e5" style={{ marginBottom: '1rem' }} />
         <p>Loading Statewide Executive Analytics & Risk Distribution...</p>
       </div>
     );
   }
 
-  const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#06b6d4'];
+  const COLORS = ['#0f9f6e', '#c47b08', '#dc3f4f', '#4f46e5', '#8b5cf6', '#06b6d4'];
 
   const riskPieData = [
     { name: 'On Track', value: summary?.kpis?.on_track || 84 },
@@ -41,10 +41,10 @@ export default function Analytics() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       
       <div className="card-panel">
-        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f3f4f6', margin: 0 }}>
+        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#172033', margin: 0 }}>
           Statewide Infrastructure Executive Analytics
         </h2>
-        <p style={{ fontSize: '0.8rem', color: '#9ca3af', margin: 0 }}>
+        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
           High-level decision metrics, audit progress gaps, and district sector allocations
         </p>
       </div>
@@ -53,22 +53,22 @@ export default function Analytics() {
         
         {/* District Financial vs Physical Comparison Bar Chart */}
         <div className="card-panel">
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#f3f4f6', marginBottom: '0.25rem' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', marginBottom: '0.25rem' }}>
             District Financial Disbursement vs Physical Ground Progress
           </h3>
-          <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '1rem' }}>
+          <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem' }}>
             Comparing average financial progress % vs physical completion %
           </p>
 
           <div style={{ height: '260px', width: '100%' }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.district_comparison || []}>
-                <XAxis dataKey="district" stroke="#9ca3af" fontSize={11} />
-                <YAxis stroke="#9ca3af" fontSize={11} domain={[0, 100]} />
-                <Tooltip contentStyle={{ backgroundColor: '#1f293d', borderColor: '#374151', color: '#f3f4f6', borderRadius: '8px' }} />
+                <XAxis dataKey="district" stroke="#64748b" fontSize={11} />
+                <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} />
+                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#172033', borderRadius: '8px' }} />
                 <Legend />
-                <Bar dataKey="avg_financial_prog" name="Avg Financial % Disbursed" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="avg_physical_prog" name="Avg Physical % Ground Progress" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="avg_financial_prog" name="Avg Financial % Disbursed" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="avg_physical_prog" name="Avg Physical % Ground Progress" fill="#0f9f6e" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -76,10 +76,10 @@ export default function Analytics() {
 
         {/* Health Risk Distribution Pie Chart */}
         <div className="card-panel">
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#f3f4f6', marginBottom: '0.25rem' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', marginBottom: '0.25rem' }}>
             Portfolio Project Risk Distribution
           </h3>
-          <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '1rem' }}>
+          <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem' }}>
             Health breakdown of 127 infrastructure projects
           </p>
 
@@ -99,7 +99,7 @@ export default function Analytics() {
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: '#1f293d', borderColor: '#374151', color: '#f3f4f6', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#172033', borderRadius: '8px' }} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
