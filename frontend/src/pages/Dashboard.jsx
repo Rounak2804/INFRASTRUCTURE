@@ -1,37 +1,54 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Building2, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Clock, 
-  IndianRupee, 
-  TrendingUp, 
+import React, { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
   ArrowRight,
-  ShieldAlert,
-  Activity,
-  MapPin
+  Building2,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  MapPin,
+  TrendingUp,
 } from 'lucide-react';
-import MetricCard from '../components/MetricCard';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import MapComponent from '../components/MapComponent';
+import MetricCard from '../components/MetricCard';
 import { fetchDashboardSummary, fetchProjects } from '../utils/api';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+
+const STATUS_COLOR = {
+  ON_TRACK: '#10b981',
+  AT_RISK: '#f59e0b',
+  DELAYED: '#ef4444',
+};
+
+function DashboardSkeleton() {
+  return (
+    <div className="page-stack" aria-label="Loading dashboard">
+      <div className="skeleton" style={{ width: 180 }} />
+      <div className="skeleton" style={{ width: '42%', height: 34 }} />
+      <div className="kpi-grid">
+        {Array.from({ length: 6 }, (_, index) => <div key={index} className="card-panel skeleton skeleton-card" />)}
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard({ onNavigateToProject, onNavigateToPage }) {
   const [summary, setSummary] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [sumData, projData] = await Promise.all([
+        const [summaryData, projectData] = await Promise.all([
           fetchDashboardSummary(),
-          fetchProjects()
+          fetchProjects({ page_size: 127 }),
         ]);
-        setSummary(sumData);
-        setProjects(projData.projects || []);
+        setSummary(summaryData);
+        setProjects(projectData.projects || []);
       } catch (err) {
-        console.error("Dashboard error:", err);
+        setError(err.message || 'Dashboard data could not be loaded.');
       } finally {
         setLoading(false);
       }
@@ -39,267 +56,122 @@ export default function Dashboard({ onNavigateToProject, onNavigateToPage }) {
     loadData();
   }, []);
 
-  if (loading) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-        <Activity size={32} className="animate-spin" color="#4f46e5" style={{ marginBottom: '1rem' }} />
-        <p>Loading State Infrastructure Command Center Data...</p>
-      </div>
-    );
-  }
+  if (loading) return <DashboardSkeleton />;
 
   const kpi = summary?.kpis || {};
+  const highRiskProjects = projects
+    .filter(project => project.status === 'DELAYED' || project.risk_score >= 60)
+    .slice(0, 5);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      
-      {/* Top Banner Alert Ticker */}
+    <div className="page-stack">
+      <div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>Overview</strong></div>
+
+      <div className="page-heading">
+        <div>
+          <h1>Infrastructure overview</h1>
+          <p>Portfolio health, delivery risk, budget use, and recent field activity across Jharkhand.</p>
+        </div>
+        <button type="button" className="btn-secondary" onClick={() => onNavigateToPage('projects')}>View all projects <ArrowRight size={15} /></button>
+      </div>
+
+      {error && <div className="error-state" role="alert">{error}</div>}
+
       {kpi.critical_alerts_count > 0 && (
-        <div style={{
-          backgroundColor: 'rgba(239, 68, 68, 0.12)',
-          border: '1px solid rgba(239, 68, 68, 0.4)',
-          borderRadius: '10px',
-          padding: '0.75rem 1.25rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#dc3f4f' }}>
-            <ShieldAlert size={22} />
-            <div>
-              <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>CRITICAL ANOMALY ALERT:</span>
-              <span style={{ fontSize: '0.85rem', color: '#172033', marginLeft: '0.5rem' }}>
-                Government Engineering College, Ranchi spent 82% budget (₹69.7 Cr) vs only 43% physical progress (+28% delay gap).
-              </span>
-            </div>
+        <div className="error-state" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <AlertTriangle size={18} />
+            <span><strong>{kpi.critical_alerts_count} critical alerts.</strong> Financial and physical progress require review.</span>
           </div>
-          <button 
-            className="btn-primary" 
-            style={{ backgroundColor: '#dc3f4f', fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}
-            onClick={() => onNavigateToProject({ id: 'PRJ-JH-2026-001' })}
-          >
-            Inspect Anomaly →
-          </button>
+          <button type="button" className="btn-secondary" onClick={() => onNavigateToPage('alerts')}>Review alerts</button>
         </div>
       )}
 
-      {/* KPI Metrics Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1rem' }}>
-        <MetricCard
-          title="Total Projects"
-          value={kpi.total_projects || 127}
-          subtext="across 24 districts"
-          icon={Building2}
-          color="#4f46e5"
-          trend="+12 New"
-        />
-        <MetricCard
-          title="On Track"
-          value={kpi.on_track || 84}
-          subtext="meeting milestones"
-          icon={CheckCircle2}
-          color="#0f9f6e"
-          trend="66.1%"
-        />
-        <MetricCard
-          title="At Risk"
-          value={kpi.at_risk || 27}
-          subtext="requiring monitoring"
-          icon={AlertTriangle}
-          color="#c47b08"
-          trend="21.2%"
-        />
-        <MetricCard
-          title="Delayed"
-          value={kpi.delayed || 16}
-          subtext="critical interventions"
-          icon={Clock}
-          color="#dc3f4f"
-          trend="12.7%"
-        />
-        <MetricCard
-          title="Total Budget"
-          value={`₹${kpi.total_budget_cr || 842} Cr`}
-          subtext={`Spent: ₹${kpi.spent_budget_cr || 516} Cr`}
-          icon={IndianRupee}
-          color="#06b6d4"
-          trend="61.2% Disbursed"
-        />
-        <MetricCard
-          title="Avg Completion"
-          value={`${kpi.overall_completion_pct || 58.4}%`}
-          subtext="statewide physical index"
-          icon={TrendingUp}
-          color="#8b5cf6"
-          trend="+4.2% MoM"
-        />
+      <div className="kpi-grid">
+        <MetricCard title="Total projects" value={kpi.total_projects ?? 0} subtext="Across 24 districts" icon={Building2} color="#2563eb" />
+        <MetricCard title="On track" value={kpi.on_track ?? 0} subtext="Meeting milestones" icon={CheckCircle2} color={STATUS_COLOR.ON_TRACK} />
+        <MetricCard title="At risk" value={kpi.at_risk ?? 0} subtext="Require monitoring" icon={AlertTriangle} color={STATUS_COLOR.AT_RISK} />
+        <MetricCard title="Delayed" value={kpi.delayed ?? 0} subtext="Require intervention" icon={Clock} color={STATUS_COLOR.DELAYED} />
+        <MetricCard title="Total budget" value={`₹${kpi.total_budget_cr ?? 0} Cr`} subtext={`₹${kpi.spent_budget_cr ?? 0} Cr spent`} icon={IndianRupee} color="#2563eb" />
+        <MetricCard title="Completion" value={`${kpi.overall_completion_pct ?? 0}%`} subtext="Average physical progress" icon={TrendingUp} color="#2563eb" />
       </div>
 
-      {/* Main Split View: GIS Spatial Map & Priority Projects Panel */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '1.5rem', height: '480px' }}>
-        
-        {/* GIS Map Card */}
-        <div className="card-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+      <div className="content-grid">
+        <section className="card-panel span-7" style={{ minHeight: 430, display: 'flex', flexDirection: 'column' }}>
+          <div className="page-heading" style={{ marginBottom: '1rem' }}>
             <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <MapPin size={18} color="#4f46e5" />
-                Statewide GIS Infrastructure Map
-              </h3>
-              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
-                Interactive spatial view of 127 projects across Jharkhand
-              </p>
+              <h2 style={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><MapPin size={17} color="#2563eb" /> Project map</h2>
+              <p>Current project health by location.</p>
             </div>
-            <button className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => onNavigateToPage('map')}>
-              Fullscreen Map →
-            </button>
+            <button type="button" className="btn-secondary" onClick={() => onNavigateToPage('map')}>Open map</button>
           </div>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            <MapComponent 
-              projects={projects} 
-              onSelectProject={(proj) => onNavigateToProject(proj)} 
-            />
+          <div style={{ flex: 1, minHeight: 320 }}>
+            <MapComponent projects={projects} onSelectProject={onNavigateToProject} />
           </div>
-        </div>
+        </section>
 
-        {/* Priority Delayed Projects Needing Attention */}
-        <div className="card-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#dc3f4f', margin: 0 }}>
-                High-Risk Delayed Projects
-              </h3>
-              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
-                Projects exceeding risk threshold (Score &gt; 60)
-              </p>
-            </div>
-            <button className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => onNavigateToPage('projects')}>
-              View All 127 →
-            </button>
+        <section className="card-panel span-5">
+          <div className="page-heading" style={{ marginBottom: '0.5rem' }}>
+            <div><h2 style={{ fontSize: '1rem' }}>Priority projects</h2><p>Highest risk items requiring attention.</p></div>
           </div>
-
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {projects.filter(p => p.status === 'DELAYED' || p.risk_score >= 60).slice(0, 6).map((proj) => (
-              <div 
-                key={proj.id}
-                onClick={() => onNavigateToProject(proj)}
-                style={{
-                  backgroundColor: '#f7f8fa',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  padding: '0.75rem',
-                  cursor: 'pointer',
-                  transition: 'background-color 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
-                }}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {highRiskProjects.map(project => (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => onNavigateToProject(project)}
+                style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '0.9rem 0', border: 0, borderBottom: '1px solid var(--border-color)', background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
               >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.2rem' }}>
-                    <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#4f46e5' }}>{proj.id}</span>
-                    <span style={{ fontSize: '0.65rem', color: '#64748b' }}>• {proj.district}</span>
-                  </div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#172033' }}>
-                    {proj.name}
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.2rem' }}>
-                    Physical: <strong style={{ color: '#dc3f4f' }}>{proj.current_progress}%</strong> (Exp: {proj.expected_progress}%) • Budget Spent: ₹{proj.spent_budget} Cr
-                  </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ font: '500 0.7rem monospace', color: 'var(--text-muted)' }}>{project.id} · {project.district}</div>
+                  <div style={{ marginTop: '0.2rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-main)' }}>{project.name}</div>
+                  <div style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{project.current_progress}% complete · ₹{project.spent_budget} Cr spent</div>
                 </div>
-
-                <div style={{ textAlign: 'right' }}>
-                  <div className="badge-red" style={{ fontSize: '0.65rem', marginBottom: '0.2rem' }}>
-                    Risk: {proj.risk_score}/100
-                  </div>
-                  <ArrowRight size={16} color="#64748b" />
-                </div>
-              </div>
+                <span className={project.status === 'AT_RISK' ? 'badge-yellow' : 'badge-red'}><span className="status-dot-inline" />{project.risk_score}</span>
+              </button>
             ))}
           </div>
-        </div>
-
+        </section>
       </div>
 
-      {/* Lower Analytics Grid: District Distribution & Recent Updates */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-        
-        {/* District-wise Projects Bar Chart */}
-        <div className="card-panel">
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', marginBottom: '0.25rem' }}>
-            District-wise Project Concentration
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem' }}>
-            Distribution of infrastructure development across key districts
-          </p>
-          <div style={{ height: '220px', width: '100%' }}>
+      <div className="content-grid">
+        <section className="card-panel span-6">
+          <div className="page-heading">
+            <div><h2 style={{ fontSize: '1rem' }}>Projects by district</h2><p>Portfolio concentration across leading districts.</p></div>
+          </div>
+          <div style={{ height: 240, marginTop: '1rem' }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary?.district_distribution || []}>
-                <XAxis dataKey="district" stroke="#64748b" fontSize={11} />
-                <YAxis stroke="#64748b" fontSize={11} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#172033', borderRadius: '8px' }}
-                />
-                <Bar dataKey="count" fill="#4f46e5" radius={[4, 4, 0, 0]}>
-                  {(summary?.district_distribution || []).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#4f46e5' : '#06b6d4'} />
-                  ))}
-                </Bar>
+                <XAxis dataKey="district" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ border: 0, borderRadius: 8, boxShadow: '0 2px 8px rgba(31,41,55,.12)', fontSize: 12 }} />
+                <Bar dataKey="count" fill="#2563eb" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </section>
 
-        {/* Recent Field Updates Feed */}
-        <div className="card-panel">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#172033', margin: 0 }}>
-                Recent Field Inspector Updates
-              </h3>
-              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
-                Real-time geotagged submissions from site engineers
-              </p>
-            </div>
-            <button className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={() => onNavigateToPage('field-update')}>
-              + Log Update
-            </button>
+        <section className="card-panel span-6">
+          <div className="page-heading">
+            <div><h2 style={{ fontSize: '1rem' }}>Recent field updates</h2><p>Latest verified submissions from site teams.</p></div>
+            <button type="button" className="btn-secondary" onClick={() => onNavigateToPage('field-update')}>Add update</button>
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {(summary?.recent_updates || []).map((upd) => (
-              <div 
-                key={upd.id}
-                style={{
-                  backgroundColor: '#f7f8fa',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  padding: '0.65rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
-                }}
-              >
+          <div style={{ marginTop: '0.5rem' }}>
+            {(summary?.recent_updates || []).map(update => (
+              <div key={update.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.8rem 0', borderBottom: '1px solid var(--border-color)' }}>
                 <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#172033' }}>
-                    {upd.project_name} ({upd.district})
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.15rem' }}>
-                    Inspector: {upd.submitted_by_name} • Reported: <strong style={{ color: '#0f9f6e' }}>{upd.reported_progress}%</strong> (Prev: {upd.previous_progress}%)
-                  </div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{update.project_name}</div>
+                  <div style={{ marginTop: '0.2rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{update.submitted_by_name} · {update.district}</div>
                 </div>
-
-                <div style={{ textAlign: 'right', fontSize: '0.7rem', color: '#64748b' }}>
-                  <div>{upd.created_at}</div>
-                  <span className="badge-blue" style={{ fontSize: '0.6rem' }}>AI Verified</span>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ font: '600 0.8rem monospace', color: 'var(--status-green)' }}>{update.reported_progress}%</div>
+                  <div style={{ marginTop: '0.2rem', fontSize: '0.7rem', color: 'var(--text-muted)' }}>{update.created_at}</div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
-
+        </section>
       </div>
-
     </div>
   );
 }

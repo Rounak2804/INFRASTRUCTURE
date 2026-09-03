@@ -31,11 +31,16 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
     };
     window.addEventListener('infrasight-storage-updated', refreshStoredData);
     window.addEventListener('storage', refreshStoredData);
+    function handleOnline() {
+      syncOfflineQueueNow();
+    }
+    window.addEventListener('online', handleOnline);
     return () => {
       window.removeEventListener('infrasight-storage-updated', refreshStoredData);
       window.removeEventListener('storage', refreshStoredData);
+      window.removeEventListener('online', handleOnline);
     };
-  }, []);
+  }, [isOfflineMode]);
 
   useEffect(() => {
     const proj = projects.find(p => p.id === selectedProjectId);
@@ -92,7 +97,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
     };
 
     if (isOfflineMode) {
-      saveToOfflineQueue(payload);
+      saveToOfflineQueue({ ...payload, client_update_id: `OFF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` });
       saveFieldUpdateHistory(payload, null, 'OFFLINE');
       refreshQueue();
       refreshHistory();
@@ -114,7 +119,7 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
         });
         if (onUpdateSubmitted) onUpdateSubmitted();
       } catch {
-        saveToOfflineQueue(payload);
+        saveToOfflineQueue({ ...payload, client_update_id: `OFF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` });
         saveFieldUpdateHistory(payload, null, 'PENDING_SYNC');
         refreshQueue();
         refreshHistory();
@@ -125,6 +130,10 @@ export default function FieldUpdate({ isOfflineMode, setIsOfflineMode, onUpdateS
   }
 
   async function syncOfflineQueueNow() {
+    if (!navigator.onLine) {
+      setStatusMsg({ type: 'offline', text: 'Still offline. Updates remain safely stored on this device.' });
+      return;
+    }
     const queue = getOfflineQueue();
     if (queue.length === 0) return;
     setSubmitting(true);

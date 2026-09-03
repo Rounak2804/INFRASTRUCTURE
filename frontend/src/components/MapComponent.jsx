@@ -1,13 +1,21 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
+
+const iconCache = new Map();
 
 export default function MapComponent({ projects = [], selectedProject, onSelectProject, height = "100%" }) {
   // Center of Jharkhand (Ranchi)
   const center = [23.3441, 85.3096];
+  const visibleProjects = useMemo(
+    () => projects.filter((project) => Number.isFinite(project.latitude) && Number.isFinite(project.longitude)),
+    [projects],
+  );
 
-  // Helper to construct custom SVG pin markers
+  // Cache the small fixed set of marker variants across renders.
   const createCustomIcon = (status, isSelected) => {
+    const cacheKey = `${status}:${isSelected}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
     let color = '#0f9f6e'; // Green
     if (status === 'AT_RISK') color = '#c47b08'; // Amber
     if (status === 'DELAYED') color = '#dc3f4f'; // Red
@@ -31,19 +39,21 @@ export default function MapComponent({ projects = [], selectedProject, onSelectP
       </div>
     `;
 
-    return L.divIcon({
+    const icon = L.divIcon({
       html: svgHtml,
       className: 'custom-leaflet-marker',
       iconSize: [32, 32],
       iconAnchor: [16, 16]
     });
+    iconCache.set(cacheKey, icon);
+    return icon;
   };
 
   return (
     <div style={{ height: height, width: '100%', position: 'relative' }}>
-      <MapContainer 
-        center={center} 
-        zoom={8} 
+      <MapContainer
+        center={center}
+        zoom={8}
         scrollWheelZoom={true}
         style={{ height: '100%', width: '100%', borderRadius: '12px' }}
       >
@@ -53,8 +63,7 @@ export default function MapComponent({ projects = [], selectedProject, onSelectP
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
 
-        {projects.map((project) => {
-          if (!project.latitude || !project.longitude) return null;
+        {visibleProjects.map((project) => {
           const isSelected = selectedProject && selectedProject.id === project.id;
 
           return (

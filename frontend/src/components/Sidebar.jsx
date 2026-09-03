@@ -1,14 +1,15 @@
 import React from 'react';
-import { LayoutDashboard, Map, Building2, SlidersHorizontal, BarChart3, Camera, AlertTriangle, Users, Bot } from 'lucide-react';
+import { LayoutDashboard, Map, Building2, SlidersHorizontal, BarChart3, Camera, AlertTriangle, Users, Bot, Database } from 'lucide-react';
 
 export default function Sidebar({ currentPage, setCurrentPage, role }) {
   const navItems = [
     { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+    { id: 'database', label: 'Database', icon: Database },
     { id: 'map', label: 'Spatial map', icon: Map, badge: 'Live' },
     { id: 'projects', label: 'Projects', icon: Building2, badge: '127' },
     { id: 'simulation', label: 'Scenario lab', icon: SlidersHorizontal, badge: 'AI' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'field-update', label: 'Field updates', icon: Camera, badge: role === 'ENGINEER' ? 'Active' : null },
+    { id: 'field-update', label: 'Field updates', icon: Camera, badge: role === 'INSPECTOR' ? 'Active' : null },
     { id: 'alerts', label: 'Alerts', icon: AlertTriangle, badge: '4' },
     { id: 'contractors', label: 'Contractors', icon: Users },
     { id: 'ai-assistant', label: 'Ask InfraSight', icon: Bot, badge: 'AI' },

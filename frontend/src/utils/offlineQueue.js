@@ -11,8 +11,12 @@ function readStorage(key) {
 }
 
 function writeStorage(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new CustomEvent('infrasight-storage-updated', { detail: { key } }));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent('infrasight-storage-updated', { detail: { key } }));
+  } catch (error) {
+    throw new Error(`Unable to save local data: ${error.message}`);
+  }
 }
 
 export function getOfflineQueue() {
@@ -21,11 +25,15 @@ export function getOfflineQueue() {
 
 export function saveToOfflineQueue(updateData) {
   const queue = getOfflineQueue();
+  const clientUpdateId = updateData.client_update_id || `OFF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const existing = queue.find(item => item.data?.client_update_id === clientUpdateId);
+  if (existing) return existing;
   const newItem = {
-    id: `OFF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    data: updateData,
+    id: clientUpdateId,
+    data: { ...updateData, client_update_id: clientUpdateId },
     savedAt: new Date().toISOString(),
-    status: 'PENDING_SYNC'
+    status: 'PENDING_SYNC',
+    attempts: 0
   };
   writeStorage(QUEUE_STORAGE_KEY, [...queue, newItem]);
   return newItem;

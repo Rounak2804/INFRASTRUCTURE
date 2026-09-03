@@ -1,42 +1,45 @@
 @import "leaflet/dist/leaflet.css";
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg-primary: #f4f6f8;
+  --bg-primary: #f9fafb;
   --bg-secondary: #ffffff;
   --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --surface-subtle: #f7f8fa;
-  --border-color: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-main: #172033;
-  --text-muted: #64748b;
-  --text-soft: #94a3b8;
-  --accent-blue: #4f46e5;
-  --accent-blue-dark: #3730a3;
-  --accent-cyan: #0891b2;
-  --status-green: #0f9f6e;
-  --status-yellow: #c47b08;
-  --status-red: #dc3f4f;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --bg-card-hover: #f9fafb;
+  --surface-subtle: #f3f4f6;
+  --border-color: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --text-soft: #9ca3af;
+  --accent-blue: #2563eb;
+  --accent-blue-dark: #1d4ed8;
+  --accent-cyan: #2563eb;
+  --status-green: #10b981;
+  --status-yellow: #f59e0b;
+  --status-red: #ef4444;
+  --shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.08);
+  --shadow-md: 0 2px 8px rgba(31, 41, 55, 0.12);
 }
 
 :root[data-theme='dark'] {
-  --bg-primary: #0f172a;
-  --bg-secondary: #111827;
-  --bg-card: #172033;
-  --bg-card-hover: #1e293b;
-  --surface-subtle: #1e293b;
-  --border-color: #334155;
-  --border-strong: #475569;
-  --text-main: #f8fafc;
-  --text-muted: #a8b5c7;
-  --text-soft: #718096;
-  --accent-blue: #818cf8;
-  --accent-blue-dark: #a5b4fc;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(0, 0, 0, 0.12);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.25);
+  --bg-primary: #f9fafb;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9fafb;
+  --surface-subtle: #f3f4f6;
+  --border-color: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --text-soft: #9ca3af;
+  --accent-blue: #2563eb;
+  --accent-blue-dark: #1d4ed8;
+  --status-green: #10b981;
+  --status-yellow: #f59e0b;
+  --status-red: #ef4444;
+  --shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.08);
+  --shadow-md: 0 2px 8px rgba(31, 41, 55, 0.12);
 }
 
 * {
@@ -46,7 +49,7 @@
 }
 
 body {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--bg-primary);
   color: var(--text-main);
   min-height: 100vh;
@@ -59,8 +62,8 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Space Grotesk', sans-serif;
-  letter-spacing: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: -0.02em;
 }
 
 button,
@@ -74,7 +77,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgba(79, 70, 229, 0.22);
+  outline: 3px solid rgba(37, 99, 235, 0.2);
   outline-offset: 2px;
 }
 
@@ -98,16 +101,10 @@ textarea:focus-visible {
 
 .card-panel {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 1.25rem;
+  border: 0;
+  border-radius: 8px;
+  padding: 1rem;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card-panel:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
 }
 
 .badge-green,
@@ -125,72 +122,84 @@ textarea:focus-visible {
 }
 
 .badge-green {
-  background: #e7f7ef;
-  color: #087f5b;
-  border: 1px solid #b8ebd1;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
 }
 
 .badge-yellow {
-  background: #fff6df;
-  color: #996000;
-  border: 1px solid #f5df9e;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
 .badge-red {
-  background: #ffebee;
-  color: #bb2d3b;
-  border: 1px solid #ffc5cb;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
 }
 
 .badge-blue {
-  background: #eef2ff;
-  color: #4338ca;
-  border: 1px solid #c7d2fe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }
 
 .btn-primary,
-.btn-secondary {
-  border-radius: 7px;
+.btn-secondary,
+.primary-button,
+.secondary-button {
+  border-radius: 8px;
   padding: 0.55rem 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.btn-primary {
+.btn-primary,
+.primary-button {
   background: var(--accent-blue);
   color: #fff;
-  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.18);
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.primary-button:hover {
   background: var(--accent-blue-dark);
-  transform: translateY(-1px);
 }
 
-.btn-secondary {
+.btn-secondary,
+.secondary-button {
   background: #fff;
-  color: #475569;
+  color: var(--text-main);
   border-color: var(--border-color);
 }
 
-.btn-secondary:hover {
-  background: #f8fafc;
-  border-color: #a5b4fc;
-  color: var(--accent-blue-dark);
+.btn-secondary:hover,
+.secondary-button:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.primary-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .input-dark {
   background: #fff;
-  border: 1px solid var(--border-color);
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
   color: var(--text-main);
-  padding: 0.6rem 0.8rem;
-  border-radius: 7px;
+  padding: 0.6rem 0.25rem;
+  border-radius: 0;
   outline: none;
   font-size: 0.875rem;
   width: 100%;
@@ -202,7 +211,7 @@ textarea:focus-visible {
 
 .input-dark:focus {
   border-color: var(--accent-blue);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  box-shadow: none;
 }
 
 .leaflet-container {

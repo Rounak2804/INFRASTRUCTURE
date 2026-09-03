@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Filter, RefreshCw } from 'lucide-react';
 import MapComponent from '../components/MapComponent';
-import { fetchProjects } from '../utils/api';
+import { fetchMapProjects } from '../utils/api';
 
 export default function GISMapPage({ onNavigateToProject }) {
   const [projects, setProjects] = useState([]);
@@ -17,10 +17,11 @@ export default function GISMapPage({ onNavigateToProject }) {
   async function loadMapProjects() {
     setLoading(true);
     try {
-      const data = await fetchProjects({
+      const data = await fetchMapProjects({
         status: statusFilter,
         district: districtFilter,
-        category: categoryFilter
+        category: categoryFilter,
+        cluster: false,
       });
       setProjects(data.projects || []);
     } catch (err) {
@@ -35,7 +36,7 @@ export default function GISMapPage({ onNavigateToProject }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)', gap: '1rem' }}>
-      
+
       {/* Top GIS Control & Filter Bar */}
       <div className="card-panel" style={{ padding: '0.75rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
@@ -50,7 +51,7 @@ export default function GISMapPage({ onNavigateToProject }) {
 
         {/* Filter Dropdowns */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          
+
           {/* Status Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Status:</span>
@@ -101,7 +102,7 @@ export default function GISMapPage({ onNavigateToProject }) {
 
       {/* Fullscreen Map Canvas */}
       <div style={{ flex: 1, minHeight: 0, border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
-        <MapComponent 
+        <MapComponent
           projects={projects}
           onSelectProject={(proj) => onNavigateToProject(proj)}
           height="100%"

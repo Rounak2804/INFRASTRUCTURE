@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Building2, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, ExternalLink, ArrowUpDown } from 'lucide-react';
 import { fetchProjects } from '../utils/api';
 
 export default function ProjectList({ onNavigateToProject }) {
@@ -9,6 +9,7 @@ export default function ProjectList({ onNavigateToProject }) {
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('risk_score');
 
   useEffect(() => {
     loadProjects();
@@ -34,18 +35,25 @@ export default function ProjectList({ onNavigateToProject }) {
   const districts = ["ALL", "Ranchi", "Dhanbad", "Jamshedpur", "Hazaribagh", "Deoghar", "Bokaro", "Giridih", "Dumka", "West Singhbhum", "Palamu"];
   const categories = ["ALL", "Education & Research", "Healthcare & Hospitals", "Roads & Bridges", "Water Supply & Sanitation", "Urban Infrastructure", "Power & Energy"];
 
+  const sortedProjects = useMemo(() => [...projects].sort((a, b) => {
+    if (sortBy === 'name') return a.name.localeCompare(b.name);
+    if (sortBy === 'progress') return b.current_progress - a.current_progress;
+    return b.risk_score - a.risk_score;
+  }), [projects, sortBy]);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div className="page-stack">
+      <div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>Projects</strong></div>
 
       {/* Top Header & Search Control */}
       <div className="card-panel">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#172033' }}>
-              Master Infrastructure Project Registry
-            </h2>
-            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-              Monitoring 127 active development projects across Government of Jharkhand departments
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+              Project registry
+            </h1>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>
+              Monitor active development projects across Government of Jharkhand departments
             </p>
           </div>
 
@@ -84,7 +92,7 @@ export default function ProjectList({ onNavigateToProject }) {
                   fontWeight: 600,
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: statusTab === tab.id ? '#4f46e5' : '#f7f8fa',
+                  backgroundColor: statusTab === tab.id ? 'var(--accent-blue)' : 'var(--surface-subtle)',
                   color: statusTab === tab.id ? '#ffffff' : '#64748b'
                 }}
               >
@@ -94,7 +102,7 @@ export default function ProjectList({ onNavigateToProject }) {
           </div>
 
           {/* Dropdown Filters */}
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <select
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
@@ -112,13 +120,21 @@ export default function ProjectList({ onNavigateToProject }) {
             >
               {categories.map(c => <option key={c} value={c}>{c === 'ALL' ? 'Filter Sector' : c}</option>)}
             </select>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+              <ArrowUpDown size={14} /> Sort
+              <select value={sortBy} onChange={event => setSortBy(event.target.value)} className="input-dark" style={{ width: 'auto', padding: '0.35rem 0.25rem' }}>
+                <option value="risk_score">Highest risk</option>
+                <option value="progress">Progress</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
           </div>
         </div>
       </div>
 
       {/* Projects Master Table Panel */}
       <div className="card-panel" style={{ padding: 0, overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
           <thead>
             <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase' }}>
               <th style={{ padding: '0.85rem 1rem' }}>Project Code & Name</th>
@@ -132,8 +148,9 @@ export default function ProjectList({ onNavigateToProject }) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                  Loading matching project records...
+                <td colSpan={6} style={{ padding: '2rem 1rem' }}>
+                  <div className="skeleton" style={{ width: '70%', marginBottom: '0.75rem' }} />
+                  <div className="skeleton" style={{ width: '45%' }} />
                 </td>
               </tr>
             ) : projects.length === 0 ? (
@@ -143,16 +160,14 @@ export default function ProjectList({ onNavigateToProject }) {
                 </td>
               </tr>
             ) : (
-              projects.map((p) => (
+              sortedProjects.map((p) => (
                 <tr
                   key={p.id}
-                  style={{ borderBottom: '1px solid #ffffff', transition: 'background-color 0.15s' }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#eef2ff'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                  style={{ borderBottom: '1px solid var(--border-color)' }}
                 >
                   {/* Code & Name */}
                   <td style={{ padding: '0.85rem 1rem' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#4f46e5' }}>{p.id}</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--accent-blue)' }}>{p.id}</div>
                     <div style={{ fontWeight: 700, color: '#172033' }}>{p.name}</div>
                     <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{p.category}</div>
                   </td>
@@ -184,7 +199,7 @@ export default function ProjectList({ onNavigateToProject }) {
                   {/* Budget */}
                   <td style={{ padding: '0.85rem 1rem' }}>
                     <div style={{ fontWeight: 700, color: '#172033' }}>₹{p.allocated_budget} Cr</div>
-                    <div style={{ fontSize: '0.72rem', color: '#4f46e5' }}>Spent: ₹{p.spent_budget} Cr</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--accent-blue)' }}>Spent: ₹{p.spent_budget} Cr</div>
                   </td>
 
                   {/* Status & Risk */}
@@ -200,7 +215,7 @@ export default function ProjectList({ onNavigateToProject }) {
                   {/* Action Button */}
                   <td style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>
                     <button
-                      className="btn-primary"
+                      className="btn-secondary"
                       style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
                       onClick={() => onNavigateToProject(p)}
                     >

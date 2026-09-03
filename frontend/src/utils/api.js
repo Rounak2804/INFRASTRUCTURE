@@ -1,87 +1,97 @@
-const API_BASE = "http://localhost:8000/api/v1";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000/api/v1";
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: { Accept: "application/json", ...(options.headers || {}) },
+  });
+  if (!response.ok) {
+    let detail = `Request failed (${response.status})`;
+    try { detail = (await response.json()).detail || detail; } catch { /* non-JSON response */ }
+    throw new Error(detail);
+  }
+  return response.json();
+}
 
 export async function fetchDashboardSummary() {
-  const res = await fetch(`${API_BASE}/dashboard/summary`);
-  if (!res.ok) throw new Error("Failed to fetch dashboard summary");
-  return res.json();
+  return request("/dashboard/summary");
 }
 
 export async function fetchProjects(filters = {}) {
   const params = new URLSearchParams();
-  if (filters.status) params.append("status", filters.status);
-  if (filters.district) params.append("district", filters.district);
-  if (filters.category) params.append("category", filters.category);
-  if (filters.search) params.append("search", filters.search);
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value && value !== "ALL") params.append(key, value);
+  });
+  return request(`/projects?${params.toString()}`);
+}
 
-  const res = await fetch(`${API_BASE}/projects?${params.toString()}`);
-  if (!res.ok) throw new Error("Failed to fetch projects");
-  return res.json();
+export async function fetchMapProjects(filters = {}) {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") params.append(key, value);
+  });
+  return request(`/map/projects?${params.toString()}`);
 }
 
 export async function fetchProjectDetails(projectId) {
-  const res = await fetch(`${API_BASE}/projects/${projectId}`);
-  if (!res.ok) throw new Error("Failed to fetch project details");
-  return res.json();
+  return request(`/projects/${encodeURIComponent(projectId)}`);
 }
 
 export async function submitFieldUpdate(payload) {
-  const res = await fetch(`${API_BASE}/field-updates`, {
+  return request("/field-updates", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Failed to submit field update");
-  return res.json();
 }
 
 export async function runSimulation(payload) {
-  const res = await fetch(`${API_BASE}/simulation/run`, {
+  return request("/simulation/run", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Failed to run simulation");
-  return res.json();
 }
 
 export async function analyzeCVImages(payload) {
-  const res = await fetch(`${API_BASE}/ai/analyze-image`, {
+  return request("/ai/analyze-image", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Failed to analyze images");
-  return res.json();
 }
 
 export async function queryAIAssistant(query) {
-  const res = await fetch(`${API_BASE}/ai/query`, {
+  const cleanQuery = query.trim();
+  if (!cleanQuery) throw new Error("Enter a question first.");
+  return request("/ai/query", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query })
+    body: JSON.stringify({ query: cleanQuery }),
   });
-  if (!res.ok) throw new Error("Failed to execute query");
-  return res.json();
 }
 
 export async function fetchAlerts(filters = {}) {
   const params = new URLSearchParams();
-  if (filters.severity) params.append("severity", filters.severity);
-  if (filters.district) params.append("district", filters.district);
-
-  const res = await fetch(`${API_BASE}/alerts?${params.toString()}`);
-  if (!res.ok) throw new Error("Failed to fetch alerts");
-  return res.json();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value && value !== "ALL") params.append(key, value);
+  });
+  return request(`/alerts?${params.toString()}`);
 }
 
 export async function fetchContractors() {
-  const res = await fetch(`${API_BASE}/contractors`);
-  if (!res.ok) throw new Error("Failed to fetch contractors");
-  return res.json();
+  return request("/contractors");
+}
+
+export async function fetchDatabaseTable(table = "projects", page = 1, pageSize = 25) {
+  const params = new URLSearchParams({
+    table,
+    page: String(page),
+    page_size: String(pageSize),
+  });
+  return request(`/database?${params.toString()}`);
 }
 
 export async function fetchAnalytics() {
-  const res = await fetch(`${API_BASE}/analytics`);
-  if (!res.ok) throw new Error("Failed to fetch analytics");
-  return res.json();
+  return request("/analytics");
 }

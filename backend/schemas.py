@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List, Any
 
 class FieldUpdateCreate(BaseModel):
@@ -20,7 +20,7 @@ class SimulationRequest(BaseModel):
     heavy_rainfall_days: int = 0
 
 class NLQueryRequest(BaseModel):
-    query: str
+    query: str = Field(..., min_length=2, max_length=500)
 
 class ImageAnalysisRequest(BaseModel):
     project_id: str

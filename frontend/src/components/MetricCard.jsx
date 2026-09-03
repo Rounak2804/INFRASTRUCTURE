@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function MetricCard({ title, value, subtext, icon: Icon, color = '#4f46e5', trend, onClick }) {
+export default function MetricCard({ title, value, subtext, icon: Icon, color = '#2563eb', trend, onClick }) {
   const isPositive = trend?.startsWith('+') || trend?.includes('Track') || trend?.includes('Disbursed');
   return (
     <div className="card-panel metric-card" onClick={onClick} style={{ '--metric-color': color, cursor: onClick ? 'pointer' : 'default' }}>
@@ -15,7 +15,6 @@ export default function MetricCard({ title, value, subtext, icon: Icon, color = 
           <span>{subtext}</span>
         </div>
       )}
-      <div className="metric-accent" />
     </div>
   );
 }

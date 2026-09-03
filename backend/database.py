@@ -1,12 +1,31 @@
-import sqlite3
 import os
+import sqlite3
+from contextlib import contextmanager
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "infrasight.db")
 
+
 def get_db():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 10000")
     return conn
+
+
+@contextmanager
+def db_session(*, write=False):
+    conn = get_db()
+    try:
+        yield conn
+        if write:
+            conn.commit()
+    except Exception:
+        if write:
+            conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 def init_db():
     conn = get_db()
@@ -150,7 +169,25 @@ def init_db():
         FOREIGN KEY (project_id) REFERENCES projects (id)
     );
     """)
-    
+
+    # Indexes support dashboard filters, project timelines, alerts, and map bounds.
+    cursor.executescript("""
+    CREATE INDEX IF NOT EXISTS idx_projects_status_risk
+        ON projects(status, risk_score DESC);
+    CREATE INDEX IF NOT EXISTS idx_projects_district_category
+        ON projects(district, category);
+    CREATE INDEX IF NOT EXISTS idx_projects_coordinates
+        ON projects(latitude, longitude);
+    CREATE INDEX IF NOT EXISTS idx_field_updates_project_created
+        ON field_updates(project_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_photos_project_uploaded
+        ON photos(project_id, uploaded_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_alerts_filters_created
+        ON alerts(severity, district, is_resolved, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_milestones_project_sequence
+        ON milestones(project_id, sequence_order);
+    """)
+
     conn.commit()
     conn.close()
 

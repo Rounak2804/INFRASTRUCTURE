@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -7,10 +7,15 @@ export default function AuthPage({ mode = 'login', onModeChange, onComplete }) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState('OFFICIAL');
+    const [role, setRole] = useState('OFFICER');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const { login, signup } = useAuth();
+
+    useEffect(() => {
+        setFormMode(mode);
+        setError('');
+    }, [mode]);
 
     function changeMode(nextMode) {
         setFormMode(nextMode);
@@ -49,7 +54,7 @@ export default function AuthPage({ mode = 'login', onModeChange, onComplete }) {
                         {formMode === 'signup' && <label>Full name<input className="input-dark" value={name} onChange={event => setName(event.target.value)} required /></label>}
                         <label>Email address<input className="input-dark" type="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
                         <label>Password<div className="password-field"><input className="input-dark" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} minLength={6} required /><button type="button" onClick={() => setShowPassword(!showPassword)} title="Show password">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
-                        {formMode === 'signup' && <label>Workspace role<select className="input-dark" value={role} onChange={event => setRole(event.target.value)}><option value="OFFICIAL">Project Officer</option><option value="ADMIN">State Admin</option><option value="ENGINEER">Field Engineer</option><option value="CONTRACTOR">Contractor Manager</option></select></label>}
+                        {formMode === 'signup' && <label>Workspace role<select className="input-dark" value={role} onChange={event => setRole(event.target.value)}><option value="OFFICER">Project Officer</option><option value="ADMIN">State Admin</option><option value="INSPECTOR">Field Inspector</option><option value="CONTRACTOR">Contractor Manager</option></select></label>}
                         {error && <div className="auth-error">{error}</div>}
                         <button className="btn-primary auth-submit" type="submit">{formMode === 'login' ? 'Log in to InfraSight' : 'Create account'} <ArrowRight size={16} /></button>
                     </form>

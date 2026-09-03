@@ -13,32 +13,51 @@ function getStored(key, fallback) {
   }
 }
 
+const ROLE_ALIASES = { OFFICIAL: 'OFFICER', ENGINEER: 'INSPECTOR' };
+
+function normalizeRole(role) {
+  return ROLE_ALIASES[role] || role || 'OFFICER';
+}
+
+function normalizeEmail(email) {
+  return email.trim().toLowerCase();
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => getStored(AUTH_STORAGE_KEY, null));
-  const [isLoading, setIsLoading] = useState(false);
+  const [user, setUser] = useState(() => {
+    const stored = getStored(AUTH_STORAGE_KEY, null);
+    return stored ? { ...stored, role: normalizeRole(stored.role) } : null;
+  });
+  const [isLoading] = useState(false);
 
   useEffect(() => {
     if (user) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
     else localStorage.removeItem(AUTH_STORAGE_KEY);
   }, [user]);
 
-  function signup({ name, email, password, role = 'OFFICIAL' }) {
+  function signup({ name, email, password, role = 'OFFICER' }) {
+    const cleanName = name.trim();
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanName || !cleanEmail || password.length < 6) {
+      throw new Error('Enter a name, a valid email, and a password of at least 6 characters.');
+    }
     const users = getStored(USERS_STORAGE_KEY, []);
-    if (users.some(item => item.email.toLowerCase() === email.toLowerCase())) {
+    if (users.some(item => normalizeEmail(item.email) === cleanEmail)) {
       throw new Error('An account with this email already exists.');
     }
-    const newUser = { id: `USR-${Date.now()}`, name, email, password, role };
+    const newUser = { id: `USR-${Date.now()}`, name: cleanName, email: cleanEmail, password, role: normalizeRole(role) };
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([...users, newUser]));
-    const sessionUser = { id: newUser.id, name, email, role };
+    const sessionUser = { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role };
     setUser(sessionUser);
     return sessionUser;
   }
 
   function login(email, password) {
+    const cleanEmail = normalizeEmail(email);
     const users = getStored(USERS_STORAGE_KEY, []);
-    const matched = users.find(item => item.email.toLowerCase() === email.toLowerCase() && item.password === password);
+    const matched = users.find(item => normalizeEmail(item.email) === cleanEmail && item.password === password);
     if (!matched) throw new Error('Email or password is incorrect.');
-    const sessionUser = { id: matched.id, name: matched.name, email: matched.email, role: matched.role };
+    const sessionUser = { id: matched.id, name: matched.name, email: matched.email, role: normalizeRole(matched.role) };
     setUser(sessionUser);
     return sessionUser;
   }
